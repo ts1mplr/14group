@@ -1,0 +1,14 @@
+[
+  { "code": "VN", "name": "Việt Nam" },
+  { "code": "JP", "name": "Nhật Bản" },
+  { "code": "KR", "name": "Hàn Quốc" },
+  { "code": "TW", "name": "Đài Loan" },
+  { "code": "SG", "name": "Singapore" },
+  { "code": "TH", "name": "Thái Lan" },
+  { "code": "CN", "name": "Trung Quốc" },
+  { "code": "US", "name": "Hoa Kỳ" },
+  { "code": "GB", "name": "Anh" },
+  { "code": "FR", "name": "Pháp" },
+  { "code": "DE", "name": "Đức" },
+  { "code": "AU", "name": "Úc" }
+]

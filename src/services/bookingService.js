@@ -9,7 +9,8 @@ import {
 } from '../domain/bookingStatus.js';
 import { AppError, ERROR_CODES, isAppError } from '../domain/errors.js';
 import { createPassengers, formatOrderCode, passengerLabel, PAX_LABELS, TRIP_TYPES } from '../domain/models.js';
-import { passportReferenceDate, toPassportName, validateContact, validatePassenger } from '../domain/passportRules.js';
+import nationalities from '../data/nationalities.json';
+import { addMonthsISO, PASSPORT_MIN_MONTHS, passportReferenceDate, toPassportName, validateContact, validatePassenger } from '../domain/passportRules.js';
 import { calculateBookingPrice, FARE_CLASSES } from '../domain/priceCalculator.js';
 import { validateSegmentSeats } from '../domain/seatRules.js';
 import { getAirlineGateway } from '../gateways/index.js';
@@ -18,6 +19,8 @@ import { buildSeedBookings } from './seedData.js';
 
 export { BOOKING_STATUS, BOOKING_STATUS_LABELS, PAX_LABELS, TRIP_TYPES, FARE_CLASSES, passengerLabel, toPassportName, isAppError };
 export { ERROR_CODES };
+
+export const getFareClassInfo = (code) => FARE_CLASSES[code];
 
 const CUSTOMER = 'Khách hàng';
 const SYSTEM = 'Hệ thống';
@@ -89,6 +92,14 @@ export function validatePassengers(passengers, contact, trip) {
 }
 
 export { passportReferenceDate };
+
+export const getNationalities = () => nationalities;
+
+/** Ngày hết hạn hộ chiếu sớm nhất được chấp nhận (QT04). */
+export const passportMinExpiry = (trip) => addMonthsISO(passportReferenceDate(trip), PASSPORT_MIN_MONTHS);
+
+/** Chuẩn hóa số hộ chiếu khi gõ: in hoa, bỏ ký tự lạ. */
+export const normalizePassportNo = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9);
 
 /** Dữ liệu mẫu cho nút “Điền dữ liệu mẫu”. */
 export function samplePassengerData(passengers, departDate) {

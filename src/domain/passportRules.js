@@ -62,7 +62,7 @@ export function checkPassportValidity(expiryISO, referenceDateISO) {
     return {
       ok: false,
       code: ERROR_CODES.PASSPORT_EXPIRING,
-      message: `Hộ chiếu phải còn hạn ít nhất 6 tháng tính từ ngày bay, tức đến ${d}/${m}/${y} trở đi (QT04).`,
+      message: `Hộ chiếu phải còn hạn ít nhất 6 tháng tính từ ngày bay (vé khứ hồi tính từ ngày về), tức hết hạn từ ${d}/${m}/${y} trở đi (QT04).`,
       minExpiry,
     };
   }
