@@ -1,0 +1,5 @@
+[
+  { "id": "U1", "email": "quanly@daily.vn", "password": "demo123", "name": "Nguyễn Thu Hà", "role": "MANAGER", "locked": false },
+  { "id": "U2", "email": "nhanvien@daily.vn", "password": "demo123", "name": "Trần Minh Đức", "role": "STAFF", "locked": false },
+  { "id": "U3", "email": "levanan@daily.vn", "password": "demo123", "name": "Lê Văn An", "role": "STAFF", "locked": true }
+]

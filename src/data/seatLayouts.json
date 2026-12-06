@@ -1,0 +1,13 @@
+{
+  "rows": 18,
+  "leftColumns": ["A", "B", "C"],
+  "rightColumns": ["D", "E", "F"],
+  "exitRows": [11, 12],
+  "seatTypes": [
+    { "type": "FRONT", "label": "Hàng đầu, chỗ để chân rộng", "rows": [1, 3], "price": 450000 },
+    { "type": "EXIT", "label": "Cạnh lối thoát hiểm", "rows": [11, 12], "price": 400000 },
+    { "type": "FORWARD", "label": "Phía trước", "rows": [4, 8], "price": 250000 },
+    { "type": "STANDARD", "label": "Tiêu chuẩn", "rows": null, "price": 150000 }
+  ],
+  "occupiedFormula": "(hàng * 7 + chỉ số cột * 3) % 5 === 0, chỉ số cột A=0 … F=5"
+}

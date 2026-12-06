@@ -42,3 +42,37 @@ export function validateSearchCriteria(criteria, today, { origins = [], destinat
     e.infants = 'Số em bé không được nhiều hơn số người lớn (QT03).';
   return e;
 }
+
+/**
+ * Tạo danh sách hành khách rỗng từ số lượng.
+ * Em bé thứ i đi kèm người lớn thứ i (QT03).
+ */
+export function createPassengers({ adults, children, infants }) {
+  const list = [];
+  const blank = { lastName: '', firstName: '', gender: '', dob: '', nationality: 'VN', passportNo: '', passportExpiry: '' };
+  for (let i = 0; i < adults; i += 1) list.push({ id: `ADT${i + 1}`, type: PAX_TYPES.ADT, ...blank });
+  for (let i = 0; i < children; i += 1) list.push({ id: `CHD${i + 1}`, type: PAX_TYPES.CHD, ...blank });
+  for (let i = 0; i < infants; i += 1) list.push({ id: `INF${i + 1}`, type: PAX_TYPES.INF, infantOf: `ADT${i + 1}`, ...blank });
+  return list;
+}
+
+/** Nhãn ngắn của hành khách: "Người lớn 1", "Em bé 1"... */
+export function passengerLabel(pax) {
+  const n = Number(String(pax.id).replace(/\D/g, '')) || 1;
+  return `${PAX_LABELS[pax.type]} ${n}`;
+}
+
+/** Hành khách có ghế riêng (không phải em bé). */
+export const hasOwnSeat = (pax) => pax.type !== PAX_TYPES.INF;
+
+/**
+ * Mã đơn: DL-<mã hãng>-<yyddmm>-<số thứ tự 5 chữ số>, ví dụ DL-VJ-260612-00001
+ * (ngày đặt 06/12/2026). Số thứ tự tăng dần trên toàn hệ thống.
+ */
+export function formatOrderCode({ prefix = 'DL', airlineCode, date, seq }) {
+  const d = date instanceof Date ? date : new Date(date);
+  const yy = String(d.getFullYear() % 100).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${prefix}-${airlineCode}-${yy}${dd}${mm}-${String(seq).padStart(5, '0')}`;
+}

@@ -1,0 +1,16 @@
+{
+  "note": "Số liệu chặng xuất phát từ HAN; chặng về dùng cùng số liệu. tzDiffHours = giờ địa phương điểm đến − giờ Việt Nam.",
+  "baseOrigin": "HAN",
+  "destinations": {
+    "NRT": { "durationMin": 330, "tzDiffHours": 2, "basePrice": 6200000 },
+    "ICN": { "durationMin": 280, "tzDiffHours": 2, "basePrice": 5400000 },
+    "TPE": { "durationMin": 165, "tzDiffHours": 1, "basePrice": 3800000 },
+    "SIN": { "durationMin": 205, "tzDiffHours": 1, "basePrice": 3100000 },
+    "BKK": { "durationMin": 115, "tzDiffHours": 0, "basePrice": 2600000 }
+  },
+  "originDurationAdjustMin": {
+    "HAN": { "NRT": 0, "ICN": 0, "BKK": 0, "SIN": 0, "TPE": 0 },
+    "SGN": { "NRT": 15, "ICN": 10, "BKK": -25, "SIN": -85, "TPE": -15 },
+    "DAD": { "NRT": -10, "ICN": -20, "BKK": -10, "SIN": -15, "TPE": -25 }
+  }
+}

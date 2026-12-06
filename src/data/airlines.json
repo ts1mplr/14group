@@ -1,0 +1,6 @@
+[
+  { "code": "VN", "name": "Vietnam Airlines", "ticketPrefix": "738", "adapter": "vietnamAirlines" },
+  { "code": "VJ", "name": "Vietjet Air", "ticketPrefix": "978", "adapter": "vietjet" },
+  { "code": "QH", "name": "Bamboo Airways", "ticketPrefix": "926", "adapter": "bamboo" },
+  { "code": "VU", "name": "Vietravel Airlines", "ticketPrefix": "268", "adapter": "vietravel" }
+]
