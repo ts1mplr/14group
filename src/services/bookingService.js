@@ -42,7 +42,8 @@ async function attachSeedHolds() {
   const pending = store.getBookings().filter((b) => b.seedNeedsHold);
   for (const b of pending) {
     try {
-      const held = await holdAtAirlines(b);
+      // Giữ chỗ ngầm cho đơn mẫu không được “ăn” mất công tắc giả lập lỗi mà người demo vừa bật.
+      const held = await holdAtAirlines(b, { simulate: false });
       const current = store.getBooking(b.id);
       const pnrs = [...new Set(held.segments.map((s) => s.pnr))].join(', ');
       const history = current.history.map((h) => (h.to === BOOKING_STATUS.ON_HOLD && !h.note ? { ...h, note: `Mã đặt chỗ ${pnrs}.` } : h));
@@ -220,7 +221,7 @@ function groupByAirline(segments) {
 }
 
 /** Gửi yêu cầu giữ chỗ tới các hãng; dùng chung cho khách và nhân viên đặt lại. */
-export async function holdAtAirlines(booking) {
+export async function holdAtAirlines(booking, { simulate = true } = {}) {
   const created = [];
   try {
     for (const [code, segs] of groupByAirline(booking.segments)) {
@@ -228,6 +229,7 @@ export async function holdAtAirlines(booking) {
         segments: segs.map((s) => ({ index: s.index, flightNo: s.flightNo, date: s.date, origin: s.origin, destination: s.destination, fareClass: s.fareClass })),
         passengers: booking.passengers.map((p) => ({ id: p.id, type: p.type })),
         seats: Object.fromEntries(segs.map((s) => [s.index, booking.seats?.[s.index] || {}])),
+        simulate,
       });
       created.push({ code, ...res });
     }

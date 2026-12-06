@@ -165,7 +165,9 @@ export function createMockAirline({ code, name, ticketPrefix, latency = [300, 12
 
       // Giả lập: một khách khác vừa lấy mất ghế đầu tiên đã chọn.
       const firstSeat = segments.flatMap((seg) => Object.values(seg.seats).map((seatId) => ({ seg, seatId })))[0];
-      if (firstSeat && consume('seatTaken')) {
+      // booking.simulate === false: giữ chỗ do hệ thống tự làm (nạp đơn mẫu) – không áp công tắc giả lập.
+      const simulate = booking.simulate !== false;
+      if (firstSeat && simulate && consume('seatTaken')) {
         const key = flightKey(firstSeat.seg.flightNo, firstSeat.seg.date);
         db.extraSold[key] = [...new Set([...(db.extraSold[key] || []), firstSeat.seatId])];
         save(db);
@@ -189,7 +191,7 @@ export function createMockAirline({ code, name, ticketPrefix, latency = [300, 12
       }
 
       const pnr = newPnr(db);
-      const holdExpiresAt = new Date(now + (isOn('shortHold') ? SHORT_HOLD_MS : HOLD_MS)).toISOString();
+      const holdExpiresAt = new Date(now + (simulate && isOn('shortHold') ? SHORT_HOLD_MS : HOLD_MS)).toISOString();
       const rec = {
         pnr,
         status: 'HELD',

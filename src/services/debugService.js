@@ -33,11 +33,20 @@ export function isDebugVisible(href = typeof window !== 'undefined' ? window.loc
   }
 }
 
-/** Xóa toàn bộ dữ liệu demo (đơn, cấu hình, kho chỗ của các hãng) và nạp lại đơn mẫu. */
+/** Tắt mọi công tắc giả lập lỗi. */
+export const turnOffAllFlags = () => resetFlags();
+
+/** Số công tắc đang bật. */
+export const countActiveFlags = (flags = getFlags()) => SIMULATION_FLAGS.filter((f) => flags[f.key]).length;
+
+/**
+ * Xóa toàn bộ dữ liệu demo (đơn, cấu hình, kho chỗ của các hãng, công tắc) và nạp lại đơn mẫu.
+ * Trả Promise xong khi đơn mẫu đã được giữ chỗ ở hãng giả lập. Phiên đăng nhập quản trị giữ nguyên.
+ */
 export function resetDemoData() {
   store.resetAll();
   airlineGatewayCodes().forEach((c) => removeKey(`fba:airline:${c}`));
   removeKey('fba:outbox');
   resetFlags();
-  init();
+  return init();
 }

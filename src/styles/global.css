@@ -389,7 +389,7 @@ textarea {
 
 .counter button {
   width: var(--tap);
-  height: 40px;
+  height: var(--tap);
   border: 0;
   background: transparent;
   color: var(--c-primary);

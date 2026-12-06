@@ -230,4 +230,15 @@ describe('Kịch bản kiểm thử (tầng services)', () => {
     expect(kept.history.at(-1).actor).toBe('Trần Minh Đức (Nhân viên)');
     await expect(admin.performAction(t.id, 'confirmCancel')).rejects.toThrow(/không hợp lệ/);
   });
+
+  it('nạp đơn mẫu không dùng mất công tắc giả lập lỗi “một lần” và không bị rút thời hạn giữ chỗ', async () => {
+    const done = resetDemoData(); // đơn mẫu được giữ chỗ ngầm (bất đồng bộ)
+    setFlag('seatTaken', true); // người demo bật công tắc ngay lúc đó
+    setFlag('shortHold', true);
+    await done;
+    expect(getFlags().seatTaken).toBe(true);
+    const onHold = admin.getBookings({ status: 'ON_HOLD' })[0];
+    expect(onHold.segments.every((s) => s.pnr)).toBe(true);
+    expect(new Date(onHold.holdExpiresAt) - Date.now()).toBeGreaterThan(60 * 1000);
+  });
 });

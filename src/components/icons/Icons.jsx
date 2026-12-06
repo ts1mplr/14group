@@ -199,3 +199,9 @@ export const IconArrowLeft = (p) => (
     <path d="M19 12H5M11 6l-6 6 6 6" />
   </Svg>
 );
+
+export const IconWrench = (p) => (
+  <Svg {...p}>
+    <path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-2 2-1.3-1.3a4 4 0 0 1-5-5L6 15.4V18H3.5v-2.6L10.3 8.6a4 4 0 0 1 4.4-2.3z" />
+  </Svg>
+);

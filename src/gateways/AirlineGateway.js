@@ -4,7 +4,7 @@
 //   search(criteria)            criteria = { origin, destination, date, seatedPax }
 //                               → Promise<Flight[]>   (Flight: số hiệu, giờ bay, 3 hạng giá...)
 //   getSeatMap(flightNo, date)  → Promise<{ flightNo, date, seats: Seat[] }>
-//   hold(booking)               → Promise<{ pnr, holdExpiresAt, fares }>
+//   hold(booking)               → Promise<{ pnr, holdExpiresAt, fares }>  (booking.simulate=false: bỏ qua công tắc giả lập)
 //                                 có thể ném SEAT_TAKEN, FARE_SOLD_OUT
 //   reprice(pnr)                → Promise<{ pnr, fares }>   có thể ném HOLD_EXPIRED
 //   issue(pnr)                  → Promise<{ pnr, tickets }> có thể ném ISSUE_FAILED

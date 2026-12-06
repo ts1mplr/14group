@@ -5,11 +5,36 @@ import { readJSON, writeJSON } from '../utils/storage.js';
 const KEY = 'fba:debug-flags';
 
 export const SIMULATION_FLAGS = Object.freeze([
-  { key: 'vuTimeout', label: 'Hãng VU không phản hồi (timeout)', oneShot: false },
-  { key: 'seatTaken', label: 'Giữ chỗ trả SEAT_TAKEN', oneShot: true },
-  { key: 'priceUp', label: 'Reprice trả giá cao hơn 300.000 ₫', oneShot: true },
-  { key: 'issueFail', label: 'Xuất vé trả ISSUE_FAILED', oneShot: true },
-  { key: 'shortHold', label: 'Rút thời hạn giữ chỗ còn 30 giây', oneShot: false },
+  {
+    key: 'vuTimeout',
+    label: 'Hãng VU không phản hồi (timeout)',
+    hint: 'Tìm chuyến: Vietravel Airlines không trả lời trong 5 giây, trang kết quả vẫn hiện 3 hãng còn lại (TC02).',
+    oneShot: false,
+  },
+  {
+    key: 'seatTaken',
+    label: 'Giữ chỗ trả SEAT_TAKEN',
+    hint: 'Lần giữ chỗ tiếp theo: ghế khách chọn vừa bị người khác lấy, phải chọn ghế khác (TC07).',
+    oneShot: true,
+  },
+  {
+    key: 'priceUp',
+    label: 'Reprice trả giá cao hơn 300.000 ₫',
+    hint: 'Lần kiểm tra giá tiếp theo ở bước thanh toán: giá tăng, chỉ thu tiền khi khách đồng ý (TC10).',
+    oneShot: true,
+  },
+  {
+    key: 'issueFail',
+    label: 'Xuất vé trả ISSUE_FAILED',
+    hint: 'Lần xuất vé tiếp theo lỗi, đơn chuyển Cần xử lý để nhân viên đặt lại (TC11, TC12).',
+    oneShot: true,
+  },
+  {
+    key: 'shortHold',
+    label: 'Rút thời hạn giữ chỗ còn 30 giây',
+    hint: 'Áp dụng cho các lần giữ chỗ mới: hết 30 giây chưa thanh toán thì đơn Hết hạn (TC09).',
+    oneShot: false,
+  },
 ]);
 
 export const PRICE_UP_AMOUNT = 300000;

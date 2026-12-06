@@ -358,7 +358,7 @@
 
 .admin-search .input { padding-left: 38px; }
 
-.admin-filter .tabs__tab { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
+.admin-filter .tabs__tab { min-height: var(--tap); padding: 0 14px; font-size: 0.875rem; }
 
 @media (max-width: 759px) {
   .admin-filter .tabs__list {
@@ -600,5 +600,147 @@
 @media (max-width: 759px) {
   .admin-table .wide-only { display: none; }
   .only-narrow { display: block; margin: 0 0 4px; }
-  .admin-table th[scope='row'] .link-btn { min-height: 36px; }
+
 }
+
+/* =========================================================
+   Panel giả lập lỗi (chỉ dev hoặc ?debug=1)
+   Màu tối, viền nét đứt để không lẫn với giao diện thật.
+   ========================================================= */
+
+.debug {
+  position: fixed;
+  left: 12px;
+  bottom: 96px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+@media (min-width: 1000px) {
+  .debug { left: 16px; bottom: 16px; }
+}
+
+.debug__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px dashed #94a3b8;
+  background: var(--c-text);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.debug__toggle:hover { background: #1e293b; }
+.debug__toggle.is-active { border-style: solid; border-color: #fca5a5; }
+
+@media (max-width: 559px) {
+  /* Trên điện thoại: tab nhỏ sát mép trái, giữa màn hình – tránh các thanh cố định ở đáy */
+  .debug { left: 0; bottom: auto; top: 50%; }
+  .debug__panel ~ .debug__toggle { display: none; }
+  .debug__toggle {
+    position: relative;
+    justify-content: center;
+    min-width: 30px;
+    width: 30px;
+    padding: 0;
+    border-left: 0;
+    border-radius: 0 22px 22px 0;
+  }
+  .debug__toggle > span:not(.badge) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .debug__toggle .badge { position: absolute; top: -8px; right: -8px; }
+}
+
+.debug__panel {
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  background: var(--c-surface);
+  border: 2px dashed var(--c-text);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
+  padding: 14px 16px;
+}
+
+@media (min-width: 1000px) {
+  .debug__panel { max-height: calc(100vh - 100px); }
+}
+
+/* Trên điện thoại: panel trượt lên từ đáy màn hình */
+@media (max-width: 559px) {
+  .debug__panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 78vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-width: 2px 0 0;
+    padding-bottom: 20px;
+  }
+}
+
+.debug__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.debug__title { font-size: 1.05rem; margin: 6px 0 2px; }
+.debug__title:focus { outline: none; }
+.debug__sub { font-size: 0.8rem; color: var(--c-text-muted); margin: 0; }
+
+.debug__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.debug__item { padding: 8px 0; border-top: 1px solid var(--c-divider); }
+
+.debug__switch {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0;
+}
+
+.debug__switch .switch__track { flex: none; }
+.debug__label { font-size: 0.9rem; }
+
+.debug__hint {
+  margin: 0 0 0 54px;
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
+  line-height: 1.45;
+}
+
+.debug__kind {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--c-primary-soft);
+  color: #1e40af;
+}
+
+.debug__kind--sticky { background: var(--c-warn-soft); color: var(--c-warn-text); }
+
+.debug__foot { border-top: 1px solid var(--c-divider); padding-top: 12px; }
+.debug__msg { margin: 8px 0 0; color: var(--c-ok-text); min-height: 1.2em; }
+.debug__msg:empty { min-height: 0; margin: 0; }
