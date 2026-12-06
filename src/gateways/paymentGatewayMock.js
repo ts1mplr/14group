@@ -16,8 +16,4 @@ export default {
     if (!PAYMENT_METHODS.some((m) => m.code === method)) throw new Error('Phương thức thanh toán không hợp lệ.');
     return { transactionId: txId('PAY'), bookingId, amount, method, paidAt: new Date().toISOString() };
   },
-  async refund({ transactionId, amount }) {
-    await fakeDelay(300, 800);
-    return { refundId: txId('RF'), transactionId, amount, refundedAt: new Date().toISOString() };
-  },
 };

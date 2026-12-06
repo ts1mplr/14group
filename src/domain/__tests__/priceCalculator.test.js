@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   adultFare,
   calculateBookingPrice,
-  calculateRefund,
   paxFare,
   roundThousand,
   seatPrice,
@@ -87,21 +86,3 @@ describe('priceCalculator', () => {
   });
 });
 
-describe('calculateRefund', () => {
-  const passengers = [{ id: 'ADT1', type: 'ADT' }];
-  it('Phổ thông tiết kiệm chỉ hoàn thuế phí', () => {
-    const segments = [{ airlineCode: 'VJ', fareClass: 'ECO_SAVER', adultFare: 4464000 }];
-    const price = calculateBookingPrice({ segments, passengers, seats: { 0: { ADT1: '15A' } } });
-    expect(calculateRefund(price, segments).refundable).toBe(1250000);
-  });
-  it('Phổ thông linh hoạt trừ phí hủy 500.000 ₫ và phí dịch vụ', () => {
-    const segments = [{ airlineCode: 'VJ', fareClass: 'ECO_FLEX', adultFare: 6026000 }];
-    const price = calculateBookingPrice({ segments, passengers });
-    expect(calculateRefund(price, segments).refundable).toBe(price.total - 500000 - 100000);
-  });
-  it('hoàn toàn bộ khi lỗi phía đại lý', () => {
-    const segments = [{ airlineCode: 'VJ', fareClass: 'ECO_SAVER', adultFare: 4464000 }];
-    const price = calculateBookingPrice({ segments, passengers });
-    expect(calculateRefund(price, segments, { full: true }).refundable).toBe(price.total);
-  });
-});

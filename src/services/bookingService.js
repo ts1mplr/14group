@@ -10,7 +10,7 @@ import {
 import { AppError, ERROR_CODES, isAppError } from '../domain/errors.js';
 import { createPassengers, formatOrderCode, passengerLabel, PAX_LABELS, TRIP_TYPES } from '../domain/models.js';
 import { passportReferenceDate, toPassportName, validateContact, validatePassenger } from '../domain/passportRules.js';
-import { calculateBookingPrice, calculateRefund, FARE_CLASSES } from '../domain/priceCalculator.js';
+import { calculateBookingPrice, FARE_CLASSES } from '../domain/priceCalculator.js';
 import { validateSegmentSeats } from '../domain/seatRules.js';
 import { getAirlineGateway } from '../gateways/index.js';
 import * as store from '../store/bookingStore.js';
@@ -316,12 +316,6 @@ export function lookup(code, email) {
 }
 
 export const canRequestCancel = (booking) => booking?.status === BOOKING_STATUS.TICKETED;
-
-/** Ước tính tiền hoàn theo điều kiện hạng giá. */
-export function estimateRefund(booking, { full = false } = {}) {
-  if (!booking?.price) return { refundable: 0, nonRefundable: 0 };
-  return calculateRefund(booking.price, booking.segments, { full });
-}
 
 export function requestCancel(code, email, reason = '') {
   const b = lookup(code, email);

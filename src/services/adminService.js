@@ -3,8 +3,7 @@ import airports from '../data/airports.json';
 import airlines from '../data/airlines.json';
 import { addHistory, BOOKING_STATUS, BOOKING_STATUS_LABELS, transition } from '../domain/bookingStatus.js';
 import { AppError, ERROR_CODES } from '../domain/errors.js';
-import { calculateRefund } from '../domain/priceCalculator.js';
-import { getAirlineGateway, notificationGateway, paymentGateway } from '../gateways/index.js';
+import { getAirlineGateway, notificationGateway } from '../gateways/index.js';
 import * as store from '../store/bookingStore.js';
 import { listBookings } from './bookingService.js';
 import { rebookAndIssue as rebook } from './ticketService.js';
@@ -106,19 +105,10 @@ const releaseAtAirlines = (booking) =>
     ),
   );
 
-async function refundAndCancel(booking, { full, actor, action, note }) {
-  const { refundable } = calculateRefund(booking.price, booking.segments, { full });
-  let refund = null;
-  if (booking.payment && refundable > 0) {
-    refund = await paymentGateway.refund({ transactionId: booking.payment.transactionId, amount: refundable });
-  }
+/** Hủy đơn: trả chỗ cho hãng rồi chuyển Đã hủy. Việc hoàn tiền chỉ ghi chú chung trong bản demo. */
+async function cancelBooking(booking, { actor, action, note }) {
   await releaseAtAirlines(booking);
-  const next = transition({ ...booking, refund: refund ? { ...refund, amount: refundable } : null }, BOOKING_STATUS.CANCELLED, {
-    actor,
-    action,
-    note: `${note} Hoàn ${refundable.toLocaleString('vi-VN')} ₫.`,
-  });
-  return store.saveBooking(next);
+  return store.saveBooking(transition(booking, BOOKING_STATUS.CANCELLED, { actor, action, note }));
 }
 
 /** Thực hiện một thao tác của nhân viên trên đơn. Mọi thao tác ghi lịch sử kèm tên nhân viên. */
@@ -134,18 +124,16 @@ export async function performAction(bookingId, actionId, { note = '' } = {}) {
     case 'rebook':
       return rebook(bookingId, actor);
     case 'refund':
-      return refundAndCancel(booking, {
-        full: true,
+      return cancelBooking(booking, {
         actor,
         action: 'Hủy và hoàn tiền',
-        note: note || 'Không xuất được vé, hoàn toàn bộ tiền cho khách.',
+        note: note || 'Không xuất được vé. Hoàn tiền cho khách.',
       });
     case 'confirmCancel':
-      return refundAndCancel(booking, {
-        full: false,
+      return cancelBooking(booking, {
         actor,
         action: 'Xác nhận hủy',
-        note: note || 'Hủy theo yêu cầu của khách, hoàn tiền theo điều kiện hạng giá.',
+        note: note || 'Hủy theo yêu cầu của khách. Hoàn tiền theo điều kiện hạng giá.',
       });
     case 'rejectCancel':
       return store.saveBooking(
@@ -164,10 +152,6 @@ export async function performAction(bookingId, actionId, { note = '' } = {}) {
     default:
       throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Thao tác không hỗ trợ.');
   }
-}
-
-export function estimateRefund(booking, full = false) {
-  return calculateRefund(booking.price, booking.segments, { full });
 }
 
 // ---------- Phí dịch vụ (Quản lý) ----------

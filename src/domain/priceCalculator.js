@@ -116,24 +116,3 @@ export function calculateBookingPrice({ segments, passengers, seats = {}, servic
   return { lines, totals, total: totals.fare + totals.tax + totals.seat + totals.serviceFee };
 }
 
-/** Phí hủy của hạng Phổ thông linh hoạt, mỗi khách mỗi chặng. */
-export const FLEX_CANCEL_FEE = 500000;
-
-/**
- * Số tiền hoàn khi hủy theo điều kiện hạng giá.
- *  - Phổ thông tiết kiệm: không hoàn giá vé, giá ghế, phí dịch vụ; chỉ hoàn thuế phí.
- *  - Phổ thông linh hoạt: trừ phí hủy 500.000 ₫ và phí dịch vụ.
- *  - Thương gia: chỉ giữ lại phí dịch vụ.
- *  - full = true: hoàn toàn bộ (lỗi phía đại lý/hãng, ví dụ không xuất được vé).
- */
-export function calculateRefund(price, segments, { full = false } = {}) {
-  if (full) return { refundable: price.total, nonRefundable: 0 };
-  let nonRefundable = 0;
-  for (const l of price.lines) {
-    const fc = segments[l.segmentIndex]?.fareClass;
-    if (fc === 'ECO_SAVER') nonRefundable += l.fare + l.seat + l.serviceFee;
-    else if (fc === 'ECO_FLEX') nonRefundable += Math.min(l.fare, FLEX_CANCEL_FEE) + l.serviceFee;
-    else nonRefundable += l.serviceFee;
-  }
-  return { refundable: price.total - nonRefundable, nonRefundable };
-}
