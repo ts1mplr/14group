@@ -479,6 +479,7 @@ fieldset.card { min-width: 0; }
 /* ---------- Bảng ---------- */
 
 .table-scroll {
+  position: relative; /* giữ các nhãn ẩn (position:absolute) bên trong vùng cuộn, không làm trang tràn ngang */
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--c-divider);

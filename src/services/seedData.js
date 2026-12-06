@@ -179,7 +179,7 @@ export function buildSeedBookings(now) {
     ON_HOLD: { actor: 'Khách hàng', action: 'Giữ chỗ' },
     PAID: { actor: 'Khách hàng', action: 'Thanh toán', note: 'Thẻ quốc tế (giả lập).' },
     TICKETED: { actor: 'Hệ thống', action: 'Xuất vé' },
-    NEEDS_ACTION: { actor: 'Hệ thống', action: 'Xuất vé lỗi', note: 'Hãng chưa xuất được vé. Đại lý sẽ liên hệ khách hàng.' },
+    NEEDS_ACTION: { actor: 'Hệ thống', action: 'Xuất vé lỗi', note: 'Hãng phản hồi lỗi khi xuất vé (giả lập). Đại lý sẽ liên hệ khách hàng.' },
     EXPIRED: { actor: 'Hệ thống', action: 'Hết hạn giữ chỗ', note: 'Quá thời hạn giữ chỗ chưa thanh toán (QT06). Đã trả ghế.' },
     CANCEL_REQUESTED: { actor: 'Khách hàng', action: 'Gửi yêu cầu hủy', note: 'Lý do: thay đổi kế hoạch.' },
     CANCELLED: { actor: 'Nguyễn Thu Hà (Quản lý)', action: 'Xác nhận hủy', note: 'Hoàn tiền theo điều kiện hạng giá.' },

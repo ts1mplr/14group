@@ -1,8 +1,10 @@
 // Dịch vụ khu quản trị: đăng nhập (so sánh phía client – bản demo), xử lý đơn, cấu hình.
 import airports from '../data/airports.json';
 import airlines from '../data/airlines.json';
+import staffSeed from '../data/staff.json';
 import { addHistory, BOOKING_STATUS, BOOKING_STATUS_LABELS, transition } from '../domain/bookingStatus.js';
 import { AppError, ERROR_CODES } from '../domain/errors.js';
+import { DEFAULT_SERVICE_FEE } from '../domain/priceCalculator.js';
 import { getAirlineGateway, notificationGateway } from '../gateways/index.js';
 import * as store from '../store/bookingStore.js';
 import { listBookings } from './bookingService.js';
@@ -10,6 +12,13 @@ import { issueTickets, rebookAndIssue as rebook } from './ticketService.js';
 
 export const ROLES = Object.freeze({ MANAGER: 'MANAGER', STAFF: 'STAFF' });
 export const ROLE_LABELS = Object.freeze({ MANAGER: 'Quản lý', STAFF: 'Nhân viên' });
+
+/** Tài khoản demo hiện trên trang đăng nhập (bản demo: mật khẩu so sánh phía trình duyệt). */
+export const DEMO_ACCOUNTS = Object.freeze(
+  staffSeed
+    .filter((u) => !u.locked)
+    .map((u) => ({ email: u.email, password: u.password, name: u.name, roleLabel: ROLE_LABELS[u.role] })),
+);
 
 // ---------- Đăng nhập ----------
 
@@ -26,15 +35,12 @@ export function logout() {
   store.clearAdminSession();
 }
 
-/** Người dùng đang đăng nhập; tự đăng xuất nếu tài khoản vừa bị khóa. */
+/** Người dùng đang đăng nhập; trả null nếu tài khoản vừa bị khóa (coi như hết phiên). */
 export function getCurrentUser() {
   const s = store.getAdminSession();
   if (!s) return null;
   const u = store.getStaff().find((x) => x.id === s.id);
-  if (!u || u.locked) {
-    store.clearAdminSession();
-    return null;
-  }
+  if (!u || u.locked) return null;
   return { ...s, role: u.role, name: u.name };
 }
 
@@ -55,7 +61,15 @@ export const subscribe = (fn) => store.subscribe(fn);
 
 export { BOOKING_STATUS, BOOKING_STATUS_LABELS };
 
-const paxFullName = (p) => `${p.lastName} ${p.firstName}`.trim();
+export const paxFullName = (p) => `${p.lastName} ${p.firstName}`.trim();
+
+export const getBookingDetail = (id) => (id ? store.getBooking(id) : null);
+
+/** Lý do khách ghi khi gửi yêu cầu hủy gần nhất (nếu có). */
+export function cancelReasonOf(booking) {
+  const h = [...(booking?.history || [])].reverse().find((x) => x.action === 'Gửi yêu cầu hủy');
+  return h?.note?.startsWith('Lý do:') ? h.note.slice('Lý do:'.length).trim() : '';
+}
 
 /** Lọc theo trạng thái và từ khóa (mã đơn hoặc tên khách). */
 export function getBookings({ status = 'ALL', query = '' } = {}) {
@@ -68,8 +82,12 @@ export function getBookings({ status = 'ALL', query = '' } = {}) {
 
 export function getStats() {
   const stats = Object.fromEntries(Object.keys(BOOKING_STATUS).map((k) => [k, 0]));
-  for (const b of listBookings()) stats[b.status] += 1;
-  return stats;
+  let total = 0;
+  for (const b of listBookings()) {
+    stats[b.status] += 1;
+    total += 1;
+  }
+  return { ...stats, ALL: total };
 }
 
 /** Số đơn cần nhân viên xử lý: Cần xử lý + Yêu cầu hủy. */
@@ -159,6 +177,8 @@ export async function performAction(bookingId, actionId, { note = '' } = {}) {
 }
 
 // ---------- Phí dịch vụ (Quản lý) ----------
+
+export { DEFAULT_SERVICE_FEE };
 
 export function getServiceFees() {
   return airlines.map((a) => ({ ...a, fee: store.getServiceFees()[a.code] }));

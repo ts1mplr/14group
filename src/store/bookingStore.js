@@ -118,5 +118,12 @@ export function resetAll() {
 // ---- Phiên đăng nhập quản trị (sessionStorage) ----
 
 export const getAdminSession = () => readJSON(SESSION_KEY, null, 'session');
-export const setAdminSession = (session) => writeJSON(SESSION_KEY, session, 'session');
-export const clearAdminSession = () => removeKey(SESSION_KEY, 'session');
+export function setAdminSession(session) {
+  writeJSON(SESSION_KEY, session, 'session');
+  emit();
+}
+
+export function clearAdminSession() {
+  removeKey(SESSION_KEY, 'session');
+  emit();
+}

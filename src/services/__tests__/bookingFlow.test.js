@@ -38,9 +38,11 @@ beforeEach(async () => {
 
 describe('Kịch bản kiểm thử (tầng services)', () => {
   it('nạp sẵn 8 đơn mẫu đủ các trạng thái', () => {
-    const stats = admin.getStats();
+    const { ALL, ...stats } = admin.getStats();
+    expect(ALL).toBe(8);
     expect(Object.values(stats).reduce((a, b) => a + b, 0)).toBe(8);
     expect(Object.values(stats).every((n) => n >= 1)).toBe(true);
+    expect(admin.getPendingCount()).toBe(stats.NEEDS_ACTION + stats.CANCEL_REQUESTED);
   });
 
   it('ghế của đơn mẫu hợp lệ: không trùng ghế có người sẵn, đúng QT01–QT03', () => {
@@ -198,5 +200,34 @@ describe('Kịch bản kiểm thử (tầng services)', () => {
   it('tài khoản bị khóa không đăng nhập được', () => {
     expect(() => admin.login('levanan@daily.vn', 'demo123')).toThrow(/khóa/);
     expect(() => admin.login('quanly@daily.vn', 'sai')).toThrow(/không đúng/);
+  });
+
+  it('quản lý khóa tài khoản đang đăng nhập thì phiên của người đó hết; không tự khóa được', () => {
+    admin.login('nhanvien@daily.vn', 'demo123');
+    expect(admin.getCurrentUser()?.id).toBe('U2');
+    expect(() => admin.setStaffLocked('U3', false)).toThrow(/Quản lý/);
+    admin.login('quanly@daily.vn', 'demo123');
+    expect(() => admin.setStaffLocked('U1', true)).toThrow(/tự khóa/);
+    admin.setStaffLocked('U2', true);
+    expect(admin.listStaff().find((u) => u.id === 'U2').locked).toBe(true);
+    expect(admin.listStaff().every((u) => !('password' in u))).toBe(true);
+    admin.login('quanly@daily.vn', 'demo123');
+    admin.setStaffLocked('U3', false);
+    expect(admin.login('levanan@daily.vn', 'demo123').name).toBe('Lê Văn An');
+  });
+
+  it('thao tác của nhân viên ghi lịch sử kèm tên; từ chối hủy thì giữ vé', async () => {
+    const onHold = admin.getBookings({ status: 'ON_HOLD' })[0];
+    admin.login('nhanvien@daily.vn', 'demo123');
+    const reminded = await admin.performAction(onHold.id, 'remind');
+    expect(reminded.history.at(-1)).toMatchObject({ action: 'Gửi nhắc thanh toán', actor: 'Trần Minh Đức (Nhân viên)' });
+
+    const t = admin.getBookings({ status: 'TICKETED' })[0];
+    booking.requestCancel(t.id, t.contact.email, 'Lý do sức khỏe');
+    expect(admin.cancelReasonOf(admin.getBookingDetail(t.id))).toBe('Lý do sức khỏe');
+    const kept = await admin.performAction(t.id, 'rejectCancel');
+    expect(kept.status).toBe('TICKETED');
+    expect(kept.history.at(-1).actor).toBe('Trần Minh Đức (Nhân viên)');
+    await expect(admin.performAction(t.id, 'confirmCancel')).rejects.toThrow(/không hợp lệ/);
   });
 });
