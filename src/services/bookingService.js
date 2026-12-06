@@ -34,6 +34,30 @@ export function init() {
     store.seed({ bookings, orderSeq });
   }
   sweepExpired();
+  return attachSeedHolds();
+}
+
+/** Giữ chỗ thật ở hãng giả lập cho đơn mẫu Đang giữ chỗ / Đã thanh toán, để demo thanh toán, xuất vé được. */
+async function attachSeedHolds() {
+  const pending = store.getBookings().filter((b) => b.seedNeedsHold);
+  for (const b of pending) {
+    try {
+      const held = await holdAtAirlines(b);
+      const current = store.getBooking(b.id);
+      const pnrs = [...new Set(held.segments.map((s) => s.pnr))].join(', ');
+      const history = current.history.map((h) => (h.to === BOOKING_STATUS.ON_HOLD && !h.note ? { ...h, note: `Mã đặt chỗ ${pnrs}.` } : h));
+      store.saveBooking({
+        ...current,
+        segments: held.segments,
+        airlineFares: held.airlineFares,
+        holdExpiresAt: current.status === BOOKING_STATUS.ON_HOLD ? held.holdExpiresAt : current.holdExpiresAt,
+        history,
+        seedNeedsHold: false,
+      });
+    } catch {
+      /* hãng giả lập lỗi khi nạp mẫu – bỏ qua */
+    }
+  }
 }
 
 export const subscribe = (fn) => store.subscribe(fn);

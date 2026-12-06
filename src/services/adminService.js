@@ -6,7 +6,7 @@ import { AppError, ERROR_CODES } from '../domain/errors.js';
 import { getAirlineGateway, notificationGateway } from '../gateways/index.js';
 import * as store from '../store/bookingStore.js';
 import { listBookings } from './bookingService.js';
-import { rebookAndIssue as rebook } from './ticketService.js';
+import { issueTickets, rebookAndIssue as rebook } from './ticketService.js';
 
 export const ROLES = Object.freeze({ MANAGER: 'MANAGER', STAFF: 'STAFF' });
 export const ROLE_LABELS = Object.freeze({ MANAGER: 'Quản lý', STAFF: 'Nhân viên' });
@@ -93,6 +93,8 @@ export function getAvailableActions(booking) {
       ];
     case BOOKING_STATUS.ON_HOLD:
       return [{ id: 'remind', label: 'Gửi nhắc thanh toán', variant: 'primary' }];
+    case BOOKING_STATUS.PAID:
+      return [{ id: 'issue', label: 'Xuất vé', variant: 'primary' }];
     default:
       return [];
   }
@@ -123,6 +125,8 @@ export async function performAction(bookingId, actionId, { note = '' } = {}) {
   switch (actionId) {
     case 'rebook':
       return rebook(bookingId, actor);
+    case 'issue':
+      return issueTickets(bookingId, actor);
     case 'refund':
       return cancelBooking(booking, {
         actor,

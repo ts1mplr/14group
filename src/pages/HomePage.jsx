@@ -28,7 +28,7 @@ export default function HomePage() {
   }
 
   function renderPanel(id) {
-    if (id === 'tra-cuu') return <LookupPanel />;
+    if (id === 'tra-cuu') return <LookupPanel initialCode={params.get('ma') || ''} />;
     if (id === 'huong-dan') return <GuideSteps />;
     return <SearchForm />;
   }

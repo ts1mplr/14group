@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
+import SampleDataNote from '../components/SampleDataNote.jsx';
 import SegmentSummary from '../components/SegmentSummary.jsx';
+import TicketTable from '../components/TicketTable.jsx';
 import StatusChip from '../components/StatusChip.jsx';
 import BookingLayout from '../components/layout/BookingLayout.jsx';
 import { useBookingFlow } from '../context/BookingFlowContext.jsx';
 import { useBooking } from '../context/useBooking.js';
-import { BOOKING_STATUS, passengerLabel } from '../services/bookingService.js';
+import { BOOKING_STATUS } from '../services/bookingService.js';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../config.js';
 import { formatDateTime, formatMoney } from '../utils/format.js';
 import { IconCheck } from '../components/icons/Icons.jsx';
@@ -37,7 +39,6 @@ export default function DonePage() {
   }
 
   const pnrs = [...new Set(booking.segments.map((s) => s.pnr).filter(Boolean))];
-  const ticketOf = (paxId, segIndex) => booking.tickets?.find((t) => t.paxId === paxId && t.segmentIndex === segIndex)?.ticketNo;
   const ticketed = booking.status === BOOKING_STATUS.TICKETED;
   const needsAction = booking.status === BOOKING_STATUS.NEEDS_ACTION;
 
@@ -85,9 +86,12 @@ export default function DonePage() {
         )}
 
         <section className="card" aria-labelledby="done-codes">
-          <h2 id="done-codes" className="visually-hidden">
-            Mã đơn và mã đặt chỗ
-          </h2>
+          <div className="row-between mb-12">
+            <h2 id="done-codes" className="h3 mb-0">
+              Mã đơn và mã đặt chỗ
+            </h2>
+            <SampleDataNote />
+          </div>
           <dl className="code-grid">
             <div>
               <dt>Mã đơn</dt>
@@ -115,37 +119,7 @@ export default function DonePage() {
           <h2 id="done-tickets" className="h3">
             Số vé điện tử
           </h2>
-          <div className="table-scroll">
-            <table className="table">
-              <caption className="visually-hidden">Số vé của từng hành khách trên từng chặng</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Hành khách</th>
-                  {booking.segments.map((s) => (
-                    <th scope="col" key={s.index}>
-                      {s.direction === 'INBOUND' ? 'Chiều về' : 'Chiều đi'} · {s.flightNo}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {booking.passengers.map((p) => (
-                  <tr key={p.id}>
-                    <th scope="row">
-                      {p.lastName} {p.firstName}
-                      <span className="muted small"> · {passengerLabel(p)}</span>
-                    </th>
-                    {booking.segments.map((s) => (
-                      <td key={s.index}>
-                        <span className="mono">{ticketOf(p.id, s.index) || 'Chưa xuất'}</span>
-                        {booking.seats?.[s.index]?.[p.id] && <span className="muted small"> · ghế {booking.seats[s.index][p.id]}</span>}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TicketTable booking={booking} />
         </section>
 
         <section className="card" aria-labelledby="done-trip">
@@ -160,7 +134,7 @@ export default function DonePage() {
         </section>
 
         <div className="row">
-          <Link to="/?tab=tra-cuu" className="btn btn-secondary">
+          <Link to={`/?tab=tra-cuu&ma=${booking.id}`} className="btn btn-secondary">
             Tra cứu đơn
           </Link>
           <Link to="/" className="btn btn-primary">

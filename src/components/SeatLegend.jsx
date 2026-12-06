@@ -13,14 +13,9 @@ export default function SeatLegend({ legend }) {
             <span className="seat-legend__text">
               <span>
                 {t.label}
-                {t.rows && (
-                  <span className="muted small">
-                    {' '}
-                    · hàng {t.rows[0]}–{t.rows[1]}
-                  </span>
-                )}
+                <span className="seat-legend__rows">{t.rows ? `Hàng ${t.rows[0]}–${t.rows[1]}` : 'Các hàng còn lại'}</span>
               </span>
-              <strong>{t.free ? 'Miễn phí' : formatMoney(t.price)}</strong>
+              <strong className="nowrap">{t.free ? 'Miễn phí' : formatMoney(t.price)}</strong>
             </span>
           </li>
         ))}

@@ -44,6 +44,8 @@ function pax(id, type, lastName, firstName, gender, dob, passportNo, extra = {})
   return { id, type, lastName, firstName, gender, dob, nationality: 'VN', passportNo, passportExpiry: '2031-08-15', ...extra };
 }
 
+const needsHold = (b) => (b.status === S.ON_HOLD || b.status === S.PAID) && !b.segments[0].pnr;
+
 const pnrOf = (n) => `SD${'ABCDEFGHJK'[n % 10]}${'LMNPQRSTUV'[(n * 3) % 10]}${(n * 7) % 10}${(n * 3) % 10}`;
 
 function ticketsFor(segments, passengers, seq) {
@@ -229,8 +231,10 @@ export function buildSeedBookings(now) {
     for (const to of PATHS[sp.target]) {
       at += to === S.ON_HOLD ? 60000 : to === S.EXPIRED ? 15 * 60000 : to === S.CANCEL_REQUESTED ? DAY : to === S.CANCELLED ? 3 * 3600000 : 4 * 60000;
       at = Math.min(at, t);
+      const needsRealHold = sp.target === S.ON_HOLD || sp.target === S.PAID;
       if (to === S.ON_HOLD) {
-        const pnr = pnrOf(seq);
+        // Đơn Đang giữ chỗ / Đã thanh toán sẽ được giữ chỗ thật ở hãng giả lập khi khởi động (bookingService.init).
+        const pnr = needsRealHold ? null : pnrOf(seq);
         b = { ...b, segments: b.segments.map((s) => ({ ...s, pnr })) };
         // Đơn đang giữ chỗ còn khoảng 12 phút để demo đồng hồ và nút “Gửi nhắc thanh toán”.
         b.holdExpiresAt = iso(new Date(sp.target === S.ON_HOLD ? t + 12 * 60000 : at + 15 * 60000));
@@ -240,10 +244,10 @@ export function buildSeedBookings(now) {
       }
       if (to === S.TICKETED) b.tickets = ticketsFor(b.segments, b.passengers, seq);
       const meta = STEP_META[to];
-      const note = to === S.ON_HOLD ? `Mã đặt chỗ ${b.segments[0].pnr}.` : meta.note || '';
+      const note = to === S.ON_HOLD ? (b.segments[0].pnr ? `Mã đặt chỗ ${b.segments[0].pnr}.` : '') : meta.note || '';
       b = transition(b, to, { actor: meta.actor, action: meta.action, note, at: iso(new Date(at)) });
     }
-    return b;
+    return needsHold(b) ? { ...b, seedNeedsHold: true } : b;
   });
 
   return { bookings, orderSeq: specs.length };

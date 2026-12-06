@@ -31,8 +31,9 @@ async function createHeldBooking(criteria, pick = (r) => r.outbound.flights.find
   return booking.placeHold(draft.id);
 }
 
-beforeEach(() => {
-  resetDemoData(); // xóa đơn, cấu hình, kho chỗ của các hãng và nạp lại đơn mẫu
+beforeEach(async () => {
+  resetDemoData();
+  await booking.init(); // chờ đơn mẫu được giữ chỗ thật ở hãng giả lập // xóa đơn, cấu hình, kho chỗ của các hãng và nạp lại đơn mẫu
 });
 
 describe('Kịch bản kiểm thử (tầng services)', () => {
@@ -174,6 +175,24 @@ describe('Kịch bản kiểm thử (tầng services)', () => {
     admin.setAirlineEnabled('QH', false);
     const { outbound } = await search.search(oneWay);
     expect(outbound.flights.some((f) => f.airlineCode === 'QH')).toBe(false);
+  });
+
+  it('đơn mẫu Đang giữ chỗ thanh toán được; đơn mẫu Đã thanh toán được nhân viên xuất vé', async () => {
+    const onHold = admin.getBookings({ status: 'ON_HOLD' })[0];
+    expect(onHold.segments[0].pnr).toBeTruthy();
+    const done = await payment.pay(onHold.id, { method: 'EWALLET', acceptConditions: true });
+    expect(done.status).toBe('TICKETED');
+    const paid = admin.getBookings({ status: 'PAID' })[0];
+    admin.login('nhanvien@daily.vn', 'demo123');
+    expect((await admin.performAction(paid.id, 'issue')).status).toBe('TICKETED');
+  });
+
+  it('tra cứu đơn: sai email thì không thấy; đúng thì gửi được yêu cầu hủy một lần', () => {
+    const t = admin.getBookings({ status: 'TICKETED' })[0];
+    expect(() => booking.lookup(t.id, 'sai@example.com')).toThrow(/Không tìm thấy/);
+    expect(booking.lookup(t.id.toLowerCase(), t.contact.email.toUpperCase()).id).toBe(t.id);
+    booking.requestCancel(t.id, t.contact.email, 'Thay đổi kế hoạch');
+    expect(() => booking.requestCancel(t.id, t.contact.email)).toThrow(/Đã xuất vé/);
   });
 
   it('tài khoản bị khóa không đăng nhập được', () => {
