@@ -1,0 +1,8 @@
+[
+  { "flightNo": "VN 310", "returnFlightNo": "VN 311", "airline": "VN", "departTime": "00:05", "priceFactor": 1.15, "aircraft": "Boeing 787" },
+  { "flightNo": "VJ 932", "returnFlightNo": "VJ 933", "airline": "VJ", "departTime": "06:40", "priceFactor": 0.78, "aircraft": "Airbus A321" },
+  { "flightNo": "QH 455", "returnFlightNo": "QH 456", "airline": "QH", "departTime": "09:15", "priceFactor": 0.95, "aircraft": "Airbus A320neo" },
+  { "flightNo": "VN 318", "returnFlightNo": "VN 319", "airline": "VN", "departTime": "10:30", "priceFactor": 1.08, "aircraft": "Airbus A350" },
+  { "flightNo": "VJ 938", "returnFlightNo": "VJ 939", "airline": "VJ", "departTime": "13:50", "priceFactor": 0.72, "aircraft": "Airbus A321" },
+  { "flightNo": "VU 210", "returnFlightNo": "VU 211", "airline": "VU", "departTime": "16:20", "priceFactor": 0.85, "aircraft": "Airbus A321" }
+]

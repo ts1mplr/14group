@@ -1,0 +1,10 @@
+[
+  { "code": "HAN", "city": "Hà Nội", "name": "Sân bay quốc tế Nội Bài", "country": "Việt Nam", "role": "origin", "utcOffset": 7 },
+  { "code": "SGN", "city": "TP. Hồ Chí Minh", "name": "Sân bay quốc tế Tân Sơn Nhất", "country": "Việt Nam", "role": "origin", "utcOffset": 7 },
+  { "code": "DAD", "city": "Đà Nẵng", "name": "Sân bay quốc tế Đà Nẵng", "country": "Việt Nam", "role": "origin", "utcOffset": 7 },
+  { "code": "NRT", "city": "Tokyo", "name": "Sân bay quốc tế Narita", "country": "Nhật Bản", "role": "destination", "utcOffset": 9 },
+  { "code": "ICN", "city": "Seoul", "name": "Sân bay quốc tế Incheon", "country": "Hàn Quốc", "role": "destination", "utcOffset": 9 },
+  { "code": "TPE", "city": "Đài Bắc", "name": "Sân bay quốc tế Đào Viên", "country": "Đài Loan", "role": "destination", "utcOffset": 8 },
+  { "code": "SIN", "city": "Singapore", "name": "Sân bay Changi", "country": "Singapore", "role": "destination", "utcOffset": 8 },
+  { "code": "BKK", "city": "Bangkok", "name": "Sân bay Suvarnabhumi", "country": "Thái Lan", "role": "destination", "utcOffset": 7 }
+]
